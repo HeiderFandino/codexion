@@ -6,7 +6,7 @@
 /*   By: hfandino <hfandino@student.42barcelon      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/27 18:01:44 by hfandino          #+#    #+#             */
-/*   Updated: 2026/11/27 18:07:16 by hfandino         ###   ########.fr       */
+/*   Updated: 2026/11/30 23:44:23 by hfandino         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -38,3 +38,37 @@ void	init_config(char **argv, t_simulation *sim)
 	sim->compiles_required = atoi(argv[6]);
 	sim->dongle_cooldown = atoi(argv[7]);
 }
+
+void	init_coders(t_simulation *sim)
+{
+	int	i;
+
+	i = 0;
+	while (i < sim->number_of_coders)
+	{
+		sim->coders[i].times_compiled = 0;
+		sim->coders[i].id_coder = i + 1;
+		i++;
+	}
+}
+
+int	init_dongles(t_simulation *sim)
+{
+	int	i;
+
+	i = 0;
+	while (i < sim->number_of_coders)
+	{
+		sim->dongles[i].in_use = 0;
+		sim->dongles[i].last_release_ms = 0;
+		if (pthread_mutex_init(&sim->dongles[i].mutex, NULL) != 0)
+		{
+			while (--i >= 0)
+				pthread_mutex_destroy(&sim->dongles[i].mutex);
+			return (1);
+		}
+		i++;
+	}
+	return (0);
+}
+
