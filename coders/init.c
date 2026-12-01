@@ -6,7 +6,7 @@
 /*   By: hfandino <hfandino@student.42barcelon      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/27 18:01:44 by hfandino          #+#    #+#             */
-/*   Updated: 2026/11/30 23:44:23 by hfandino         ###   ########.fr       */
+/*   Updated: 2026/12/01 19:34:48 by hfandino         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -30,6 +30,7 @@ int	init_resources(t_simulation *sim)
 void	init_config(char **argv, t_simulation *sim)
 {
 	sim->finish = 0;
+	sim->heap.requests = NULL;
 	sim->number_of_coders = atoi(argv[1]);
 	sim->time_to_burnout = atoi(argv[2]);
 	sim->time_to_compile = atoi(argv[3]);
@@ -48,6 +49,8 @@ void	init_coders(t_simulation *sim)
 	{
 		sim->coders[i].times_compiled = 0;
 		sim->coders[i].id_coder = i + 1;
+		sim->coders[i].compile_start = sim->start_time;
+		sim->coders[i].sim = sim;
 		i++;
 	}
 }
@@ -72,3 +75,26 @@ int	init_dongles(t_simulation *sim)
 	return (0);
 }
 
+int	init_simulation(t_simulation *sim)
+{
+	if (init_resources(sim))
+		return (1);
+	if (init_dongles(sim))
+	{
+		free(sim->coders);
+		free(sim->dongles);
+		return (1);
+	}
+	if (pthread_mutex_init(&sim->mutex, NULL) != 0)
+	{
+		destroy_dongles(sim);
+		return (1);
+	}
+	if (init_heap_and_time(sim))
+	{
+		destroy_simulation(sim);
+		return (1);
+	}
+	init_coders(sim);
+	return (0);
+}

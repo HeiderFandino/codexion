@@ -72,3 +72,66 @@ int main(void)
 
 	return(error);
 }
+
+
+
+
+
+
+#include <pthread.h>
+#include <stdio.h>
+
+typedef struct s_pedido
+{
+    int             listo;
+    pthread_mutex_t mutex;
+    pthread_cond_t  cond;
+}   t_pedido;
+
+void *enviar_pedido(void *arg)
+{
+    t_pedido *pedido;
+
+    pedido = (t_pedido *)arg;
+    pthread_mutex_lock(&pedido->mutex);
+
+    while (pedido->listo == 0)
+        pthread_cond_wait(&pedido->cond, &pedido->mutex);
+
+    printf("Pedido enviado\n");
+
+    pthread_mutex_unlock(&pedido->mutex);
+    return (NULL);
+}
+
+int main(void)
+{
+    t_pedido    pedido;
+    pthread_t   hilo;
+
+    pedido.listo = 0;
+    if (pthread_mutex_init(&pedido.mutex, NULL) != 0)
+        return (1);
+    if (pthread_cond_init(&pedido.cond, NULL) != 0)
+    {
+        pthread_mutex_destroy(&pedido.mutex);
+        return (1);
+    }
+    if (pthread_create(&hilo, NULL, enviar_pedido, &pedido) != 0)
+    {
+        pthread_cond_destroy(&pedido.cond);
+        pthread_mutex_destroy(&pedido.mutex);
+        return (1);
+    }
+
+    pthread_mutex_lock(&pedido.mutex);
+    pedido.listo = 1;
+    printf("Pedido preparado\n");
+    pthread_cond_broadcast(&pedido.cond);
+    pthread_mutex_unlock(&pedido.mutex);
+
+    pthread_join(hilo, NULL);
+    pthread_cond_destroy(&pedido.cond);
+    pthread_mutex_destroy(&pedido.mutex);
+    return (0);
+}

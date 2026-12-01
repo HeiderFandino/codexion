@@ -6,7 +6,7 @@
 /*   By: hfandino <hfandino@student.42barcelona.co  +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 16:33:47 by hfandino          #+#    #+#             */
-/*   Updated: 2026/11/30 16:55:13 by hfandino         ###   ########.fr       */
+/*   Updated: 2026/12/01 19:32:53 by hfandino         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -29,5 +29,6 @@ void	destroy_dongles(t_simulation *sim)
 void	destroy_simulation(t_simulation *sim)
 {
 	pthread_mutex_destroy(&sim->mutex);
+	free(sim->heap.requests);
 	destroy_dongles(sim);
 }
