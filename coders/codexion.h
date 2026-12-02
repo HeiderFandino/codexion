@@ -6,7 +6,7 @@
 /*   By: hfandino <hfandino@student.42barcelona.co  +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/25 16:52:41 by hfandino          #+#    #+#             */
-/*   Updated: 2026/12/01 19:35:53 by hfandino         ###   ########.fr       */
+/*   Updated: 2026/12/02 12:46:18 by hfandino         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -97,4 +97,6 @@ int			heap_pop(t_heap *heap, t_request *result,
 				t_scheduler scheduler);
 int			init_heap(t_simulation *sim);
 int			init_heap_and_time(t_simulation *sim);
+int			submit_request(t_simulation *sim, t_request request);
+int			take_request(t_simulation *sim, t_request *request);
 #endif
