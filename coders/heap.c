@@ -86,3 +86,31 @@ int	heap_pop(t_heap *heap, t_request *result,
 	}
 	return (0);
 }
+
+int	heap_remove_at(t_heap *heap, int index, t_request *result,
+		t_scheduler scheduler)
+{
+	int			parent;
+	t_request	temp;
+
+	if (index < 0 || index >= heap->size)
+		return (1);
+	*result = heap->requests[index];
+	heap->size--;
+	if (index == heap->size)
+		return (0);
+	heap->requests[index] = heap->requests[heap->size];
+	while (index > 0)
+	{
+		parent = (index - 1) / 2;
+		if (!request_has_priority(&heap->requests[index],
+				&heap->requests[parent], scheduler))
+			break ;
+		temp = heap->requests[index];
+		heap->requests[index] = heap->requests[parent];
+		heap->requests[parent] = temp;
+		index = parent;
+	}
+	heap_sift_down(heap, index, scheduler);
+	return (0);
+}

@@ -30,6 +30,7 @@ int	init_resources(t_simulation *sim)
 void	init_config(char **argv, t_simulation *sim)
 {
 	sim->finish = 0;
+	sim->next_sequence = 0;
 	sim->heap.requests = NULL;
 	sim->number_of_coders = atoi(argv[1]);
 	sim->time_to_burnout = atoi(argv[2]);
@@ -51,6 +52,7 @@ void	init_coders(t_simulation *sim)
 		sim->coders[i].id_coder = i + 1;
 		sim->coders[i].compile_start = sim->start_time;
 		sim->coders[i].sim = sim;
+		sim->coders[i].granted = 0;
 		i++;
 	}
 }
@@ -85,14 +87,14 @@ int	init_simulation(t_simulation *sim)
 		free(sim->dongles);
 		return (1);
 	}
-	if (pthread_mutex_init(&sim->mutex, NULL) != 0)
-	{
-		destroy_dongles(sim);
-		return (1);
-	}
 	if (init_heap_and_time(sim))
 	{
 		destroy_simulation(sim);
+		return (1);
+	}
+	if (init_sync(sim))
+	{
+		destroy_dongles(sim);
 		return (1);
 	}
 	init_coders(sim);

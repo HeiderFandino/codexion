@@ -28,6 +28,7 @@ void	destroy_dongles(t_simulation *sim)
 
 void	destroy_simulation(t_simulation *sim)
 {
+	pthread_cond_destroy(&sim->cond);
 	pthread_mutex_destroy(&sim->mutex);
 	free(sim->heap.requests);
 	destroy_dongles(sim);

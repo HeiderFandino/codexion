@@ -27,8 +27,13 @@ void	*coder_routine(void *arg)
 	t_coder	*coder;
 
 	coder = (t_coder *)arg;
-	if (simulation_finished(coder->sim))
-		return (NULL);
+	while (!simulation_finished(coder->sim))
+	{
+		if (coder->times_compiled >= coder->sim->compiles_required)
+			break ;
+		if (!coder_cycle(coder))
+			break ;
+	}
 	return (NULL);
 }
 
@@ -58,6 +63,10 @@ int	create_coder_threads(t_simulation *sim)
 		if (pthread_create(&sim->coders[i].coder, NULL,
 				coder_routine, &sim->coders[i]) != 0)
 		{
+			pthread_mutex_lock(&sim->mutex);
+			sim->finish = 1;
+			pthread_cond_broadcast(&sim->cond);
+			pthread_mutex_unlock(&sim->mutex);
 			join_coders(sim, i);
 			return (1);
 		}
