@@ -89,11 +89,13 @@ int	init_simulation(t_simulation *sim)
 	}
 	if (init_heap_and_time(sim))
 	{
-		destroy_simulation(sim);
+		free(sim->heap.requests);
+		destroy_dongles(sim);
 		return (1);
 	}
 	if (init_sync(sim))
 	{
+		free(sim->heap.requests);
 		destroy_dongles(sim);
 		return (1);
 	}

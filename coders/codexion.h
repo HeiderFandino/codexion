@@ -119,4 +119,7 @@ void		*monitor_routine(void *arg);
 int			log_event_locked(t_simulation *sim, int id,
 				const char *message, long long now);
 int			log_event(t_coder *coder, const char *message);
+void		stop_simulation(t_simulation *sim);
+int			find_eligible_request(t_simulation *sim, long long now);
+int			queue_error(t_simulation *sim);
 #endif

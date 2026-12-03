@@ -53,12 +53,12 @@ int	wait_phase(t_simulation *sim, int duration)
 
 	start = get_time_ms();
 	if (start == -1)
-		return (0);
+		return (stop_simulation(sim), 0);
 	while (!simulation_finished(sim))
 	{
 		now = get_time_ms();
 		if (now == -1)
-			return (0);
+			return (stop_simulation(sim), 0);
 		if (now - start >= duration)
 			return (1);
 		usleep(1000);

@@ -28,9 +28,36 @@ int	dongle_available(t_simulation *sim, int index, long long now)
 {
 	int	available;
 
-	pthread_mutex_lock(&sim->dongles[index].mutex);
+	if (pthread_mutex_lock(&sim->dongles[index].mutex) != 0)
+		return (-1);
 	available = available_locked(sim, index, now);
-	pthread_mutex_unlock(&sim->dongles[index].mutex);
+	if (pthread_mutex_unlock(&sim->dongles[index].mutex) != 0)
+		return (-1);
+	return (available);
+}
+
+static int	reserve_pair(t_simulation *sim, int first, int second,
+		long long now)
+{
+	int	available;
+	int	unlock_second;
+	int	unlock_first;
+
+	if (pthread_mutex_lock(&sim->dongles[first].mutex) != 0)
+		return (-1);
+	if (pthread_mutex_lock(&sim->dongles[second].mutex) != 0)
+		return (pthread_mutex_unlock(&sim->dongles[first].mutex), -1);
+	available = available_locked(sim, first, now)
+		&& available_locked(sim, second, now);
+	if (available)
+	{
+		sim->dongles[first].in_use = 1;
+		sim->dongles[second].in_use = 1;
+	}
+	unlock_second = pthread_mutex_unlock(&sim->dongles[second].mutex);
+	unlock_first = pthread_mutex_unlock(&sim->dongles[first].mutex);
+	if (unlock_second != 0 || unlock_first != 0)
+		return (-1);
 	return (available);
 }
 
@@ -38,7 +65,6 @@ int	reserve_dongles_locked(t_simulation *sim, int i, long long now)
 {
 	int	first;
 	int	second;
-	int	available;
 
 	first = i;
 	second = (i + 1) % sim->number_of_coders;
@@ -49,46 +75,5 @@ int	reserve_dongles_locked(t_simulation *sim, int i, long long now)
 		first = second;
 		second = i;
 	}
-	pthread_mutex_lock(&sim->dongles[first].mutex);
-	pthread_mutex_lock(&sim->dongles[second].mutex);
-	available = available_locked(sim, first, now)
-		&& available_locked(sim, second, now);
-	if (available)
-	{
-		sim->dongles[first].in_use = 1;
-		sim->dongles[second].in_use = 1;
-	}
-	pthread_mutex_unlock(&sim->dongles[second].mutex);
-	pthread_mutex_unlock(&sim->dongles[first].mutex);
-	return (available);
-}
-
-static void	mark_released(t_dongle *dongle, long long now)
-{
-	dongle->in_use = 0;
-	if (now != -1)
-		dongle->last_release_ms = now;
-}
-
-void	release_dongles_locked(t_simulation *sim, int i, long long now)
-{
-	int	first;
-	int	second;
-
-	first = i;
-	second = (i + 1) % sim->number_of_coders;
-	if (first > second)
-	{
-		first = second;
-		second = i;
-	}
-	pthread_mutex_lock(&sim->dongles[first].mutex);
-	if (first != second)
-		pthread_mutex_lock(&sim->dongles[second].mutex);
-	mark_released(&sim->dongles[first], now);
-	if (first != second)
-		mark_released(&sim->dongles[second], now);
-	if (first != second)
-		pthread_mutex_unlock(&sim->dongles[second].mutex);
-	pthread_mutex_unlock(&sim->dongles[first].mutex);
+	return (reserve_pair(sim, first, second, now));
 }

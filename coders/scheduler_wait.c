@@ -17,22 +17,22 @@ static int	queue_coder(t_coder *coder)
 {
 	t_simulation	*sim;
 	t_request		request;
-	int				result;
 
 	sim = coder->sim;
-	request.coder = coder;
-	request.arrival_time = get_time_ms();
-	if (request.arrival_time == -1)
-		return (0);
 	if (pthread_mutex_lock(&sim->mutex) != 0)
 		return (0);
+	if (sim->finish)
+		return (pthread_mutex_unlock(&sim->mutex), 0);
+	request.arrival_time = get_time_ms();
+	if (request.arrival_time == -1)
+		return (queue_error(sim));
+	request.coder = coder;
 	request.sequence = sim->next_sequence++;
 	request.deadline = coder->compile_start + sim->time_to_burnout;
-	result = 1;
-	if (sim->finish || heap_push(&sim->heap, request, sim->scheduler))
-		result = 0;
+	if (heap_push(&sim->heap, request, sim->scheduler) != 0)
+		return (queue_error(sim));
 	pthread_mutex_unlock(&sim->mutex);
-	return (result);
+	return (1);
 }
 
 static int	dispatch_grants(t_simulation *sim)

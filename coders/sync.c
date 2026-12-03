@@ -23,3 +23,20 @@ int	init_sync(t_simulation *sim)
 	}
 	return (0);
 }
+
+void	stop_simulation(t_simulation *sim)
+{
+	if (pthread_mutex_lock(&sim->mutex) != 0)
+		return ;
+	sim->finish = 1;
+	pthread_cond_broadcast(&sim->cond);
+	pthread_mutex_unlock(&sim->mutex);
+}
+
+int	queue_error(t_simulation *sim)
+{
+	sim->finish = 1;
+	pthread_cond_broadcast(&sim->cond);
+	pthread_mutex_unlock(&sim->mutex);
+	return (0);
+}
