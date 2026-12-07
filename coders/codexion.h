@@ -121,5 +121,9 @@ int			log_event_locked(t_simulation *sim, int id,
 int			log_event(t_coder *coder, const char *message);
 void		stop_simulation(t_simulation *sim);
 int			find_eligible_request(t_simulation *sim, long long now);
+int			urgent_coder_needs_dongle(t_simulation *sim, int index,
+				long long now);
+int			requests_overlap(t_simulation *sim, t_request *a,
+				t_request *b);
 int			queue_error(t_simulation *sim);
 #endif

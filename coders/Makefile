@@ -22,6 +22,7 @@ SRC = \
 	heap.c \
 	scheduler.c \
 	scheduler_eligibility.c \
+	scheduler_deadline.c \
 	scheduler_grant.c \
 	scheduler_wait.c
 

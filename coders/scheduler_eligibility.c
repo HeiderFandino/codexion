@@ -12,22 +12,6 @@
 
 #include "codexion.h"
 
-static int	requests_overlap(t_simulation *sim,
-		t_request *a, t_request *b)
-{
-	int	first_a;
-	int	first_b;
-	int	n;
-
-	n = sim->number_of_coders;
-	first_a = a->coder->id_coder - 1;
-	first_b = b->coder->id_coder - 1;
-	return (first_a == first_b
-		|| first_a == (first_b + 1) % n
-		|| (first_a + 1) % n == first_b
-		|| (first_a + 1) % n == (first_b + 1) % n);
-}
-
 static int	request_resources_available(t_simulation *sim,
 		int index, long long now)
 {
@@ -45,16 +29,14 @@ static int	request_resources_available(t_simulation *sim,
 	return (dongle_available(sim, second, now));
 }
 
-static int	request_can_run(t_simulation *sim, int index, long long now)
+static int	higher_priority_blocks(t_simulation *sim,
+		int index, long long now)
 {
 	t_request	*request;
 	t_request	*other;
 	int			i;
 	int			status;
 
-	status = request_resources_available(sim, index, now);
-	if (status != 1)
-		return (status);
 	request = &sim->heap.requests[index];
 	i = -1;
 	while (++i < sim->heap.size)
@@ -63,8 +45,30 @@ static int	request_can_run(t_simulation *sim, int index, long long now)
 		if (i != index && request_has_priority(other,
 				request, sim->scheduler)
 			&& requests_overlap(sim, request, other))
-			return (0);
+		{
+			status = request_resources_available(sim, i, now);
+			if (status != 0)
+				return (status);
+		}
 	}
+	return (0);
+}
+
+static int	request_can_run(t_simulation *sim, int index, long long now)
+{
+	int	status;
+
+	status = request_resources_available(sim, index, now);
+	if (status != 1)
+		return (status);
+	if (sim->scheduler == EDF
+		&& urgent_coder_needs_dongle(sim, index, now))
+		return (0);
+	status = higher_priority_blocks(sim, index, now);
+	if (status == -1)
+		return (-1);
+	if (status == 1)
+		return (0);
 	return (1);
 }
 
